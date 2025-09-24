@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<LeaveReport>
+    {% for leave in leaves %}
+    <Leave>
+        <Employee>{{ leave.user.username }}</Employee>
+        <LeaveType>{{ leave.leave_type }}</LeaveType>
+        <Status>{{ leave.status }}</Status>
+        <AppliedOn>{{ leave.applied_on }}</AppliedOn>
+    </Leave>
+    {% endfor %}
+</LeaveReport>

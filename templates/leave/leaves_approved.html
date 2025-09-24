@@ -1,0 +1,71 @@
+
+
+ {% extends "base.html" %}
+
+  {% load tailwind_filters %}
+
+{% block content %}
+
+ 
+
+	<section class="text-gray-600 body-font">
+		<div class="container px-4 py-26 mx-auto max-w-7xl max-h-10">
+		  <div class="flex flex-col text-center h-full w-full mt-10 mb-20">
+			<h3 class="sm:text-4xl text-3xl font-medium title-font mb-2 text-gray-900">Approved Leaves </h3>
+			<h4 class="sm:text-4xl text-3xl font-medium title-font mb-2 text-gray-900">Total approved leaves: {{ leave_list.count }} </h4>
+			{% if  messages %}
+										{% for message in messages %}
+										 <div {% if message.tags %} class="{{ message.tags}}"{% endif %}>
+											 {{ message }}
+											 <button type="button" class="close" id = "override-start"data-dismiss="alert" aria-label="Close"><span aria-hidden="true">&times;</span>
+											 </button>
+										 </div>
+										{% endfor %}
+								{% endif %}
+	
+		  </div>
+		  <div class="max-w-h-lg mx-auto">
+			
+	 <table class="table-auto w-full text-left whitespace-no-wrap">
+		<thead>
+		  <tr>
+			<th class="px-4 py-3 title-font tracking-wider font-medium text-gray-900 text-sm bg-gray-100 rounded-tl rounded-bl">User</th>
+			<th class="px-4 py-3 title-font tracking-wider font-medium text-gray-900 text-sm bg-gray-100">Type</th>
+			<th class="px-4 py-3 title-font tracking-wider font-medium text-gray-900 text-sm bg-gray-100">Day(s)</th>
+			<th class="px-4 py-3 title-font tracking-wider font-medium text-gray-900 text-sm bg-gray-100">Status</th>
+			<th class="px-4 py-3 title-font tracking-wider font-medium text-gray-900 text-sm bg-gray-100">Actions</th>
+		  </tr>
+		</thead>
+		<tbody>
+			{% for leave in leave_list %}
+									
+				  <tr>
+							<td class="px-4 py-3">{{ leave.user }}</td>
+							<td class="px-4 py-3">{{ leave.days_applied }}</td>
+							<td class="px-4 py-3">{{ leave.leave_days }}</td>		
+							<td>
+								<a href="{% url 'leave:userleaveview' leave.id %}" class="inline-flex text-white bg-green-500 hover:bg-green-600 px-3 py-3 rounded-md">{{ leave.status }}</a>
+							</td>	
+								
+							<td>	
+								<a href="{% url 'leave:userleaveview' leave.id %}"class="px-4 py-3 text-lg text-red-500 hover:text-red-600">View</a>
+								
+							 </td>											
+				  </tr>
+				  {% endfor %}
+		</tbody>
+	  </table>
+		  </div>
+		  
+		</div>
+	  </section>
+</div>
+
+
+
+{% endblock content %}
+
+
+
+  
+ 

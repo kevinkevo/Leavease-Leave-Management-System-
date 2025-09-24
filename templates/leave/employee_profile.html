@@ -1,0 +1,18 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="max-w-3xl mx-auto bg-white p-6 rounded shadow">
+    <h2 class="text-2xl font-bold mb-4">Employee Profile</h2>
+    
+    <p><strong>Full Name:</strong> {{ employee.first_name }} {{ employee.last_name }}</p>
+    <p><strong>Email:</strong> {{ employee.email }}</p>
+    <p><strong>Role:</strong> 
+        {% if employee.is_organisor %} Organisor
+        {% elif employee.is_employee %} Employee
+        {% else %} Unknown
+        {% endif %}
+    </p>
+    <p><strong>Department:</strong> {{ employee.userprofile.department }}</p>
+    
+</div>
+{% endblock %}

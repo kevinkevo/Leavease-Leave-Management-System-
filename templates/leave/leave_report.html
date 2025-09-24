@@ -1,0 +1,201 @@
+
+
+{% extends "base.html" %}
+
+{% load tailwind_filters %}
+{% load static %}
+{% block content %}
+<body class="bg-gray-100 p-6">
+
+    <div class="max-w-7xl mx-auto bg-white p-6 rounded-lg shadow-md">
+        <h1 class="text-3xl font-bold mb-6 text-center">Leave Report</h1>
+
+        <!-- Filter Form -->
+        <!-- Filter Form -->
+<form method="get" class="space-y-4 mb-6">
+
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+        <!-- Status Field -->
+        <div>
+            <label for="{{ form.status.id_for_label }}" class="block font-medium text-gray-700 mb-1">Status:</label>
+            {{ form.status }}
+        </div>
+
+        <!-- Employee Field -->
+        <div>
+            <label for="{{ form.employee.id_for_label }}" class="block font-medium text-gray-700 mb-1">Employee:</label>
+            {{ form.employee }}
+        </div>
+
+        <!-- Leave Type Field -->
+        <div>
+            <label for="{{ form.leave_type.id_for_label }}" class="block font-medium text-gray-700 mb-1">Leave Type:</label>
+            {{ form.leave_type }}
+        </div>
+    </div>
+
+    <!-- Filter Button -->
+    <div class="flex justify-center">
+        <button type="submit" class="px-6 py-2 bg-blue-600 text-white rounded-md hover:bg-blue-700 transition duration-300">
+            Filter
+        </button>
+    </div>
+</form>
+
+
+        <!-- Export Links -->
+        <div class="mb-6 text-right space-x-4">
+            <a href="{% url 'leave:leave_report_pdf' %}?{{ request.GET.urlencode }}" class="text-blue-600 underline hover:text-blue-800">Download PDF</a>
+            <a href="{% url 'leave:leave_report_xml' %}?{{ request.GET.urlencode }}" class="text-blue-600 underline hover:text-blue-800">View XML</a>
+        </div>
+
+        <!-- Leave Table -->
+        <div class="overflow-x-auto mb-8">
+            <table class="min-w-full bg-white border border-gray-200">
+                <thead class="bg-gray-200">
+                    <tr>
+                        <th class="px-4 py-2 border">Employee</th>
+                        <th class="px-4 py-2 border">Leave Type</th>
+                        <th class="px-4 py-2 border">Status</th>
+                        <th class="px-4 py-2 border">Applied On</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for leave in leaves %}
+                        <tr class="hover:bg-gray-100">
+                            <td class="px-4 py-2 border">{{ leave.user.username }}</td>
+                            <td class="px-4 py-2 border">{{ leave.leave_type }}</td>
+                            <td class="px-4 py-3">
+                                {% if leave.is_approved %}
+                                    <span class="inline-flex text-white bg-green-500 hover:bg-green-600 px-3 py-1 rounded-md">Approved</span>
+                                {% elif leave.is_rejected %}
+                                    <span class="inline-flex text-white bg-red-500 hover:bg-red-600 px-3 py-1 rounded-md">Rejected</span>
+                                {% else %}
+                                    <span class="inline-flex text-white bg-yellow-500 hover:bg-yellow-600 px-3 py-1 rounded-md">Pending</span>
+                                {% endif %}
+                            </td>
+                            <td class="px-4 py-2 border">{{ leave.applied_on }}</td>
+                        </tr>
+                    {% empty %}
+                        <tr>
+                            <td colspan="4" class="px-4 py-2 border text-center">No leaves found.</td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
+        <!-- Graphs Section -->
+        <h2 class="text-2xl font-semibold mt-8 mb-4">Leave Statistics</h2>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <div class="w-full h-80 bg-white p-4 rounded-lg shadow">
+                <canvas id="statusChart" class="w-full h-full"></canvas>
+            </div>
+            <div class="w-full h-80 bg-white p-4 rounded-lg shadow">
+                <canvas id="monthlyTrendChart" class="w-full h-full"></canvas>
+            </div>
+            <div class="w-full h-80 bg-white p-4 rounded-lg shadow">
+                <canvas id="leaveTypeChart" class="w-full h-full"></canvas>
+            </div>
+            <div class="w-full h-80 bg-white p-4 rounded-lg shadow">
+                <canvas id="topEmployeesChart" class="w-full h-full"></canvas>
+            </div>
+        </div>
+    </div>
+
+    <!-- Graph Rendering Script -->
+    <script>
+        const statusData = {{ status_count|safe }};
+        const monthlyData = {{ monthly_trends|safe }};
+        const leaveTypeData = {{ leave_type_distribution|safe }};
+        const topEmployeesData = {{ top_employees|safe }};
+
+        const getLabels = (data, key) => data.map(item => item[key]);
+        const getCounts = data => data.map(item => item.total);
+
+        const statusColorMap = {
+    "Pending": "#FFCE56",    // Yellow
+    "Approved": "#4BC0C0",  // Teal
+    "Rejected": "#FF6384",  // Red
+    "Cancelled": "#36A2EB" // Blue
+};
+
+const statusLabels = getLabels(statusData, 'status');
+const statusCounts = getCounts(statusData);
+const statusColors = statusLabels.map(status => statusColorMap[status] || '#CCCCCC'); // Default color for undefined statuses
+
+new Chart(document.getElementById('statusChart'), {
+    type: 'pie',
+    data: {
+        labels: statusLabels,
+        datasets: [{
+            data: statusCounts,
+            backgroundColor: statusColors,  // Applying the correct color
+        }]
+    },
+    options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: { title: { display: true, text: 'Leave Status Distribution' } }
+    }
+});
+
+
+        // Monthly Trends
+        new Chart(document.getElementById('monthlyTrendChart'), {
+            type: 'bar',
+            data: {
+                labels: getLabels(monthlyData, 'month'),
+                datasets: [{
+                    label: 'Leaves per Month',
+                    data: getCounts(monthlyData),
+                    backgroundColor: '#36A2EB'
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: { title: { display: true, text: 'Monthly Leave Trends' } }
+            }
+        });
+
+        // Leave Type Distribution
+        new Chart(document.getElementById('leaveTypeChart'), {
+            type: 'doughnut',
+            data: {
+                labels: getLabels(leaveTypeData, 'leave_type'),
+                datasets: [{
+                    data: getCounts(leaveTypeData),
+                    backgroundColor: ['#FF6384', '#36A2EB', '#FFCE56', '#4BC0C0']
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: { title: { display: true, text: 'Leave Type Distribution' } }
+            }
+        });
+
+        // Top Employees Taking Leave
+        new Chart(document.getElementById('topEmployeesChart'), {
+            type: 'bar',
+            data: {
+                labels: getLabels(topEmployeesData, 'user__username'),
+                datasets: [{
+                    label: 'Total Leaves',
+                    data: getCounts(topEmployeesData),
+                    backgroundColor: '#FF9F40'
+                }]
+            },
+            options: {
+                indexAxis: 'y',
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: { title: { display: true, text: 'Top Employees Taking Leave' } }
+            }
+        });
+    </script>
+
+</body>
+{% endblock content %}

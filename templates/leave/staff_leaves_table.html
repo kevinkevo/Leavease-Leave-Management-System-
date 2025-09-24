@@ -1,0 +1,78 @@
+{% extends "base.html" %}
+{% load tailwind_filters %}
+
+{% block content %}
+
+<div class="container mx-auto px-4 py-16 max-w-7xl">
+    <!-- Title Section -->
+    <div class="flex flex-col items-center text-center ">
+    <h1 class="sm:text-4xl text-3xl font-medium title-font mb-2 text-gray-900">Leaves View</h1>
+    
+    <!-- Messages Section -->
+    {% if messages %}
+        {% for message in messages %}
+            <div {% if message.tags %} class="{{ message.tags }} p-4 mb-4 rounded-md" {% endif %}>
+                {{ message }}
+                <button type="button" class="close ml-2 text-white" data-dismiss="alert" aria-label="Close">
+                    <span aria-hidden="true">&times;</span>
+                </button>
+            </div>
+        {% endfor %}
+    {% endif %}
+</div>
+
+
+    <!-- Leave List Section -->
+    <div class="max-w-full mx-auto">
+        {% if leave_list %}
+            <table class="table-auto w-full text-left whitespace-no-wrap border rounded-lg overflow-hidden">
+                <thead class="bg-gray-100">
+                    <tr>
+                        <th class="px-4 py-3 text-sm font-medium text-gray-900">User</th>
+                        <th class="px-4 py-3 text-sm font-medium text-gray-900">Type</th>
+                        <th class="px-4 py-3 text-sm font-medium text-gray-900">Day(s)</th>
+                        <th class="px-4 py-3 text-sm font-medium text-gray-900">Status</th>
+                        <th class="px-4 py-3 text-sm font-medium text-gray-900">Details</th>
+                    </tr>
+                </thead>
+                <tbody class="divide-y divide-gray-200">
+                    {% for leave in leave_list %}
+                        <tr>
+                            <!-- User -->
+                            <td class="px-4 py-3">{{ leave.user }}</td>
+                            
+                            <!-- Leave Type -->
+                            <td class="px-4 py-3">{{ leave.leave_type }}</td>
+                            
+                            <!-- Days Applied -->
+                            <td class="px-4 py-3">{{ leave.days_applied }}</td>
+                            
+                            <!-- Status -->
+                            <td class="px-4 py-3">
+                                {% if leave.is_approved %}
+                                    <span class="inline-flex text-white bg-green-500 hover:bg-green-600 px-3 py-1 rounded-md">Approved</span>
+                                {% elif leave.is_rejected %}
+                                    <span class="inline-flex text-white bg-red-500 hover:bg-red-600 px-3 py-1 rounded-md">Rejected</span>
+                                {% else %}
+                                    <span class="inline-flex text-white bg-yellow-500 hover:bg-yellow-600 px-3 py-1 rounded-md">Pending</span>
+                                {% endif %}
+                            </td>
+
+                            <!-- View Details -->
+                            <td class="px-4 py-3">
+                                <a href="{% url 'leave:userleaveview' leave.id %}" class="text-indigo-600 hover:text-indigo-900 font-medium">View Details</a>
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        {% else %}
+            <!-- No Leaves Found -->
+            <div class="text-center py-10">
+                <p class="text-gray-500">No leave requests found.</p>
+            </div>
+        {% endif %}
+    </div>
+</div>
+
+{% endblock content %}

@@ -1,0 +1,70 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block content %}
+<div class="container py-4">
+    <h2 class="text-xl font-bold mb-4">{{ leave.user.username }} - Leave Details</h2>
+
+    <table class="table-auto w-full bg-white shadow-md rounded-lg overflow-hidden">
+        <tbody>
+            <tr>
+                <th class="px-4 py-2 text-left">Employee Name:</th>
+                <td class="px-4 py-2">{{ leave.user.first_name }} {{ leave.user.last_name }}</td>
+            </tr>
+            
+            <tr>
+                <th class="px-4 py-2 text-left">Leave Type:</th>
+                <td class="px-4 py-2">{{ leave.leave_type }}</td>
+            </tr>
+            <tr>
+                <th class="px-4 py-2 text-left">Start Date:</th>
+                <td class="px-4 py-2">{{ leave.start_date }}</td>
+            </tr>
+            <tr>
+                <th class="px-4 py-2 text-left">End Date:</th>
+                <td class="px-4 py-2">{{ leave.end_date }}</td>
+            </tr>
+            <tr>
+                <th class="px-4 py-2 text-left">Reason:</th>
+                <td class="px-4 py-2">{{ leave.reason }}</td>
+            </tr>
+            <tr>
+                <th class="px-4 py-2 text-left">Resumption date:</th>
+                <td class="px-4 py-2">{{ leave.resumption_date }}</td>
+            </tr>
+            <tr>
+                <th class="px-4 py-2 text-left">Status:</th>
+                <td class="px-4 py-2">
+                    <!-- ✅ Dynamic status badge -->
+                    {% if leave.status == "Approved" %}
+                        <span class="bg-green-500 text-white px-3 py-1 rounded-full text-sm">Approved</span>
+                    {% elif leave.status == "Pending" %}
+                        <span class="bg-yellow-500 text-white px-3 py-1 rounded-full text-sm">Pending</span>
+                    {% elif leave.status == "Rejected" %}
+                        <span class="bg-red-500 text-white px-3 py-1 rounded-full text-sm">Rejected</span>
+                    {% elif leave.status == "Cancelled" %}
+                        <span class="bg-gray-500 text-white px-3 py-1 rounded-full text-sm">Cancelled</span>
+                    {% endif %}
+                </td>
+            </tr>
+        </tbody>
+    </table>
+
+    <!-- ✅ Action Buttons Section -->
+    {% if user.is_organisor %}
+    <div class="mt-6 space-x-2">
+        {% if leave.status == "Pending" %}
+            <a href="{% url 'leave:userleaveapprove' leave.id %}" class="bg-green-600 text-white px-4 py-2 rounded">Approve</a>
+            <a href="{% url 'leave:reject' leave.id %}" class="bg-red-600 text-white px-4 py-2 rounded">Reject</a>
+        {% elif leave.status == "Approved" %}
+            <a href="{% url 'leave:userleaveunapprove' leave.id %}" class="bg-yellow-600 text-white px-4 py-2 rounded">Revert to Pending</a>
+            <a href="{% url 'leave:userleavecancel' leave.id %}" class="bg-gray-700 text-white px-4 py-2 rounded">Cancel</a>
+        {% elif leave.status == "Rejected" %}
+            <a href="{% url 'leave:unreject' leave.id %}" class="bg-yellow-600 text-white px-4 py-2 rounded">Revert to Pending</a>
+        {% elif leave.status == "Cancelled" %}
+            <a href="{% url 'leave:userleaveuncancel' leave.id %}" class="bg-yellow-600 text-white px-4 py-2 rounded">Revert to Pending</a>
+        {% endif %}
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

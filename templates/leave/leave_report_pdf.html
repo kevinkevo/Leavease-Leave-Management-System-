@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Leave Report (PDF)</title>
+    <style>
+        body { font-family: Arial, sans-serif; }
+        h1 { text-align: center; }
+        table { width: 100%; border-collapse: collapse; margin-top: 20px; }
+        th, td { border: 1px solid #333; padding: 8px; text-align: left; }
+        th { background-color: #f2f2f2; }
+    </style>
+</head>
+<body>
+    <h1>Leave Report</h1>
+    <table>
+        <thead>
+            <tr>
+                <th>Employee</th>
+                <th>Leave Type</th>
+                <th>Status</th>
+                <th>Applied On</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for leave in leaves %}
+                <tr>
+                    <td>{{ leave.user.username }}</td>
+                    <td>{{ leave.leave_type }}</td>
+                    <td>{{ leave.status }}</td>
+                    <td>{{ leave.applied_on }}</td>
+                </tr>
+            {% empty %}
+                <tr><td colspan="4">No leaves available.</td></tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</body>
+</html>

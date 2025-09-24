@@ -1,0 +1,48 @@
+# Core Django
+Django==4.1
+djangorestframework
+
+# Utilities
+asgiref==3.5.2
+sqlparse==0.4.2
+django-environ==0.9.0
+django-cleanup
+django-model-utils
+pymysql
+django-bootstrap4
+psycopg2-binary
+
+
+
+# Forms & UI
+django-crispy-forms==1.14.0
+crispy-tailwind==0.5.0
+django-bootstrap4-form
+crispy-bootstrap5
+
+
+
+# Time & Dates
+# Only install backports.zoneinfo if Python < 3.9
+backports.zoneinfo==0.2.1; python_version < "3.9"
+pytz
+holidays
+
+# Task Queue
+celery
+
+# Parsing & HTML
+email-reply-parser
+markdown
+beautifulsoup4
+lxml
+
+# Auth & Teams
+oauthlib
+requests_oauthlib
+requests
+pinax_teams
+
+# pdf generations
+reportlab  
+weasyprint 

@@ -1,0 +1,133 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block content %}
+<div class="container mx-auto px-4 py-8">
+    <h1 class="text-3xl font-bold mb-6">Dashboard</h1>
+
+    {% if is_organisor %}
+        <!-- Admin/Organisor Dashboard -->
+        <div class="grid grid-cols-1 md:grid-cols-4 gap-4">
+            <div class="bg-white p-4 rounded shadow">
+                <h2 class="text-xl font-semibold">Total Employees</h2>
+                <p class="text-3xl">{{ total_employees }}</p>
+            </div>
+            <div class="bg-yellow-400 p-4 rounded shadow">
+                <h2 class="text-xl font-semibold">Pending Leaves</h2>
+                <p class="text-3xl">{{ total_pending }}</p>
+            </div>
+            <div class="bg-green-500 p-4 rounded shadow">
+                <h2 class="text-xl font-semibold">Approved Leaves</h2>
+                <p class="text-3xl">{{ total_approved }}</p>
+            </div>
+            <div class="bg-red-600 p-4 rounded shadow">
+                <h2 class="text-xl font-semibold">Rejected Leaves</h2>
+                <p class="text-3xl">{{ total_rejected }}</p>
+            </div>
+        </div>
+
+        <div class="mt-8">
+            <h2 class="text-2xl font-semibold mb-4">Recent Pending Leaves</h2>
+            <div class="overflow-x-auto">
+                <table class="min-w-full bg-white rounded shadow">
+                    <thead>
+                        <tr>
+                            <th class="py-2 px-4">Employee</th>
+                            <th class="py-2 px-4">Leave Type</th>
+                            <th class="py-2 px-4">From</th>
+                            <th class="py-2 px-4">To</th>
+                            <th class="py-2 px-4">Status</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for leave in recent_pending_leaves %}
+                        <tr class="border-t">
+                            <td class="py-2 px-4">{{ leave.user.username }}</td>
+                            <td class="py-2 px-4">{{ leave.leave_type }}</td>
+                            <td class="py-2 px-4">{{ leave.start_date }}</td>
+                            <td class="py-2 px-4">{{ leave.end_date }}</td>
+                            <td class="py-2 px-4 text-yellow-600"><a href="{% url 'leave:userleaveview' leave.id %}" class="inline-flex text-white bg-yellow-500 hover:bg-yellow-600 px-3 py-1 rounded-md">{{ leave.status }}</a></td>
+                        </tr>
+                        {% empty %}
+                        <tr><td colspan="5" class="text-center py-4">No pending leaves</td></tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+        <!-- Reports and Analytics Shortcut -->
+<div class="bg-white rounded-lg shadow-md p-6 mt-6">
+    <h3 class="text-lg font-semibold mb-4">Reports & Analytics</h3>
+    <p class="text-gray-600 mb-4">Get detailed analytics and insights on employee leave trends, status distribution, and more.</p>
+    <a href="{% url 'leave:leave_report' %}" 
+       class="inline-block px-6 py-3 bg-blue-600 text-white font-semibold rounded-lg shadow hover:bg-blue-700 transition duration-200">
+        View Full Reports & Analytics
+    </a>
+</div>
+
+
+    {% else %}
+        <!-- Employee Dashboard -->
+        <div class="grid grid-cols-1 md:grid-cols-4 gap-4">
+            <div class="bg-white p-4 rounded shadow">
+                <h2 class="text-xl font-semibold">Available Leave Days</h2>
+                <p class="text-3xl">{{ leave_balance }}</p>
+            </div>
+            <div class="bg-yellow-400 p-4 rounded shadow">
+                <h2 class="text-xl font-semibold">Pending Leaves</h2>
+                <p class="text-3xl">{{ pending_leaves }}</p>
+            </div>
+            <div class="bg-green-500 p-4 rounded shadow">
+                <h2 class="text-xl font-semibold">Approved Leaves</h2>
+                <p class="text-3xl">{{ approved_leaves }}</p>
+            </div>
+            <div class="bg-red-600 p-4 rounded shadow">
+                <h2 class="text-xl font-semibold">Rejected Leaves</h2>
+                <p class="text-3xl">{{ rejected_leaves }}</p>
+            </div>
+        </div>
+
+        <div class="mt-8">
+            <a href="{% url 'leave:createleave' %}" class="px-4 py-2 bg-blue-600 text-white rounded hover:bg-blue-700 transition">Apply for Leave</a>
+        </div>
+
+        <div class="mt-8">
+            <h2 class="text-2xl font-semibold mb-4">Leave History</h2>
+            <div class="overflow-x-auto">
+                <table class="min-w-full bg-white rounded shadow">
+                    <thead>
+                        <tr>
+                            <th class="py-2 px-4">Leave Type</th>
+                            <th class="py-2 px-4">From</th>
+                            <th class="py-2 px-4">To</th>
+                            <th class="py-2 px-4">Status</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for leave in leave_history %}
+                        <tr class="border-t">
+                            <td class="py-2 px-4">{{ leave.leave_type }}</td>
+                            <td class="py-2 px-4">{{ leave.start_date }}</td>
+                            <td class="py-2 px-4">{{ leave.end_date }}</td>
+                            <td class="py-2 px-4">
+                                {% if leave.status == "Approved" %}
+        <span class="bg-green-500 text-white px-3 py-1 rounded-full text-sm">Approved</span>
+    {% elif leave.status == "Pending" %}
+        <span class="bg-yellow-500 text-white px-3 py-1 rounded-full text-sm">Pending</span>
+    {% elif leave.status == "Rejected" %}
+        <span class="bg-red-500 text-white px-3 py-1 rounded-full text-sm">Rejected</span>
+    {% elif leave.status == "Cancelled" %}
+        <span class="bg-gray-500 text-white px-3 py-1 rounded-full text-sm">Cancelled</span>
+    {% endif %}
+                        </tr>
+                        {% empty %}
+                        <tr><td colspan="4" class="text-center py-4">No leave history found</td></tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+    {% endif %}
+</div>
+{% endblock %}
